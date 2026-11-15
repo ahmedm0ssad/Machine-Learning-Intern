@@ -18,8 +18,8 @@ private client data.
 |---|---|---|---|
 | 1 | **ML-01** — Run the starter | `notebooks/01`, `02` executed + "your turn" cells | ✅ **Done** |
 | 1 | **ML-02** — Research question | `work/notebooks/w01_research_question.ipynb` | ✅ **Done** |
-| 2 | ML-03 — ML task framing | `work/notebooks/w02_ml_task_framing.ipynb` | ⏳ Next |
-| 3 | ML-04 / ML-05 — Data contract, leakage check | `work/notebooks/w03_*.ipynb` | — |
+| 2 | **ML-03** — ML task framing | `work/notebooks/w02_ml_task_framing.ipynb` | ✅ **Done** |
+| 3 | ML-04 / ML-05 — Data contract, leakage check | `work/notebooks/w03_*.ipynb` | ⏳ Next |
 | 4 | ML-06 / ML-07 — Signal audit, baseline | `work/notebooks/w04_*.ipynb` | — |
 | 5 | ML-08 — Model | `work/notebooks/w05_model.ipynb` | — |
 | 6 | ML-09 — Validation audit | `work/notebooks/w06_validation_audit.ipynb` | — |
@@ -66,6 +66,23 @@ Honesty notes carried forward: the starter's `is_declining_label` comes from
 the label to a *future* window once the warehouse unlocks (weeks 3+). Those columns are
 label-side and never features. Claims stay observed / directional / decision-support; nothing
 causal, nothing about "predicting Google."
+
+### What ML-03 committed (computed live)
+
+Lane mapped onto the ML loop: **ranking / scoring**, target = future-window decline (proxy today:
+the rule-defined `is_declining_label`, 54.2% base rate, 3,388 undefined rows), metric =
+**Precision@50**, unit of analysis = one pseudonymized page at one snapshot (30k rows, `content_id`
+unique, 32 clients). Numbers backing "why ML beats a rule":
+
+1. Baselines computable today: random-ordering P@50 = **0.60**; "biggest first" = **0.42** (worse
+   than random); starter hand rule = 0.24 vs random forest 0.68 (ML-01, directional).
+2. The shipped `position_tier` folds 1,205 `avg_position = 0` no-data rows into `top_3` (their
+   declining rate: 0.7%, median 1 impression) — tier table says ranks 1–3 decline least (24.1%),
+   respecting the convention flips it to 49.8%: a hand rule inherits the bug.
+3. The position signal **interacts with volume**: ranks 1–3 decline at 49.8% across the full slice
+   (below base rate) but **73.8%** among visible pages (above their 59.6% base rate) — one
+   threshold can't express that. Honesty note: an in-sample both-directions single-signal scan
+   tops out at P@50 0.94 — selection bias, stated as a caution, not a claim.
 
 ---
 
