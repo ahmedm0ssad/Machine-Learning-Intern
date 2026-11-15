@@ -1,0 +1,16 @@
+{
+  "task": "ML-07 baseline action score",
+  "lane": "Refresh / Content Opportunity Scoring",
+  "data": "data/raw/content_refresh_anonymized.csv (30k starter slice, trailing-90d metrics)",
+  "rule": "stale (91-180d since update) & banded_visible (300-30,000 imp/90d); rank by impressions_90d desc",
+  "reason_code": "stale_but_visible",
+  "rows": 30000,
+  "candidates": 6725,
+  "base_rate": 0.5421,
+  "candidate_decline_rate": 0.6302,
+  "precision_at_10": 0.5,
+  "precision_at_20": 0.6,
+  "precision_at_50": 0.7,
+  "precision_at_100": 0.65,
+  "generated_at": "2026-11-15T17:56:22+00:00"
+}
