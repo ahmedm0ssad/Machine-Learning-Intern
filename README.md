@@ -19,7 +19,8 @@ private client data.
 | 1 | **ML-01** — Run the starter | `notebooks/01`, `02` executed + "your turn" cells | ✅ **Done** |
 | 1 | **ML-02** — Research question | `work/notebooks/w01_research_question.ipynb` | ✅ **Done** |
 | 2 | **ML-03** — ML task framing | `work/notebooks/w02_ml_task_framing.ipynb` | ✅ **Done** |
-| 3 | ML-04 / ML-05 — Data contract, leakage check | `work/notebooks/w03_*.ipynb` | ⏳ Next |
+| 3 | **ML-04** — Data contract | `work/notebooks/w03_data_contract.ipynb` | ✅ **Done** |
+| 3 | ML-05 — Leakage check | `work/notebooks/w03_feature_leakage_check.ipynb` | ⏳ Next |
 | 4 | ML-06 / ML-07 — Signal audit, baseline | `work/notebooks/w04_*.ipynb` | — |
 | 5 | ML-08 — Model | `work/notebooks/w05_model.ipynb` | — |
 | 6 | ML-09 — Validation audit | `work/notebooks/w06_validation_audit.ipynb` | — |
@@ -83,6 +84,21 @@ unique, 32 clients). Numbers backing "why ML beats a rule":
    (below base rate) but **73.8%** among visible pages (above their 59.6% base rate) — one
    threshold can't express that. Honesty note: an in-sample both-directions single-signal scan
    tops out at P@50 0.94 — selection bias, stated as a caution, not a claim.
+
+### What ML-04 committed (computed live on the warehouse)
+
+Contract written and **proven with queries** on the real release (`FlyRank/internship-warehouse`,
+mid-panel partition `month=2026-03`, 9,841,378 rows): grain holds (zero duplicate page-days),
+slice spans 2026-03-01 → 03-31 across 55 clients / 331,437 pages, and GA4 availability filtered
+with `IS TRUE` keeps only **413,966** rows (6.4M FALSE + 3.0M NULL — the three-valued flag trap).
+
+- Five features built from March 1–16 only; label = March 17–31 decline (>20% half-over-half),
+  frame: 104,443 pages, base rate 37.3%.
+- **The leak trap, performed:** ranking by the label-window trend ratio scores **P@50 = 1.00**;
+  deleted, honest number kept: rank by first-half impressions = **P@50 = 0.44** (vs 0.37 random).
+- Deliberate exclusion: `fact_content_query_90d` — its fixed 90-day window contains the label
+  period. Named limitation: unbalanced panel — 27 of 104 clients started tracking in 2026, so
+  global windows misread "no tracking yet" as "no traffic"; per-client windows are the fix.
 
 ---
 
